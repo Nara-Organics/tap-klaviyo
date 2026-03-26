@@ -54,6 +54,16 @@ class TapKlaviyo(Tap):
                 "event types."
             ),
         ),
+        th.Property(
+            "lookback_window_hours",
+            th.IntegerType,
+            default=24,
+            description=(
+                "Number of hours to look back on every incremental run, regardless of "
+                "the replication cursor position. Ensures late-generated events are "
+                "captured on subsequent syncs. Defaults to 24 hours."
+            ),
+        ),
     ).to_dict()
 
     @override
