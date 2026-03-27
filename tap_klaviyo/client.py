@@ -114,9 +114,12 @@ class KlaviyoStream(RESTStream):
 
         if self.replication_key:
             if start_date := self.get_starting_timestamp(context):
-                lookback_hours = self.config.get("lookback_window_hours", 24)
-                lookback = datetime.now(UTC) - timedelta(hours=lookback_hours)
-                filter_timestamp = min(start_date, lookback).isoformat()
+                lookback_hours = self.config.get("lookback_window_hours", 0)
+                if lookback_hours:
+                    lookback = datetime.now(UTC) - timedelta(hours=lookback_hours)
+                    filter_timestamp = min(start_date, lookback).isoformat()
+                else:
+                    filter_timestamp = start_date.isoformat()
             elif start_date := self.config.get("start_date"):
                 filter_timestamp = _isodate_from_date_string(start_date)
             else:

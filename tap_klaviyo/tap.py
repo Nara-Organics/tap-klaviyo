@@ -57,11 +57,12 @@ class TapKlaviyo(Tap):
         th.Property(
             "lookback_window_hours",
             th.IntegerType,
-            default=24,
+            default=0,
             description=(
                 "Number of hours to look back on every incremental run, regardless of "
-                "the replication cursor position. Ensures late-generated events are "
-                "captured on subsequent syncs. Defaults to 24 hours."
+                "the replication cursor position. When set to a non-zero value, ensures "
+                "late-generated events (e.g. Klaviyo Received Email events from large "
+                "campaign sends) are captured on subsequent syncs. Defaults to 0 (no lookback)."
             ),
         ),
     ).to_dict()
