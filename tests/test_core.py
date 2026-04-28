@@ -23,6 +23,8 @@ TestTapKlaviyo = get_tap_test_class(
             "campaigns",
             "events",
             "flows",
+            "flow_actions",
+            "flow_messages",
             "listperson",
             "lists",
             "profiles",

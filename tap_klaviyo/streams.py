@@ -303,12 +303,103 @@ class FlowsStream(KlaviyoStream):
     is_sorted = True
 
     @override
+    def get_child_context(self, record: Record, context: Context | None) -> Context | None:
+        context = dict(context) if context else {}
+        context["flow_id"] = record["id"]
+        return super().get_child_context(record, context)
+
+    @override
     def post_process(
         self,
         row: Record,
         context: Context | None = None,
     ) -> Record | None:
         row["updated"] = row["attributes"]["updated"]
+        return row
+
+
+class FlowActionsStream(KlaviyoStream):
+    """Klaviyo flow-actions stream. Child of FlowsStream — for each flow,
+    fetches the actions (TIME_DELAY, SEND_EMAIL, SEND_SMS, BOOLEAN_BRANCH, etc.)
+    that compose it.
+
+    Klaviyo API: GET /api/flows/{flow_id}/flow-actions
+    Docs: https://developers.klaviyo.com/en/reference/get_flow_flow_actions
+    """
+
+    name = "flow_actions"
+    path = "/flows/{flow_id}/flow-actions"
+    primary_keys = ["id"]
+    replication_key = "updated"
+    parent_stream_type = FlowsStream
+    is_sorted = True
+
+    @override
+    def get_child_context(self, record: Record, context: Context | None) -> Context | None:
+        context = dict(context) if context else {}
+        context["flow_action_id"] = record["id"]
+        return super().get_child_context(record, context)
+
+    @override
+    def post_process(
+        self,
+        row: Record,
+        context: Context | None = None,
+    ) -> Record | None:
+        row["updated"] = row["attributes"]["updated"]
+        row["flow_id"] = context["flow_id"] if context else None
+
+        # Action attribute objects vary by action_type (settings differs between
+        # SEND_EMAIL, TIME_DELAY, BOOLEAN_BRANCH, etc.). Stringify so BigQuery
+        # sees a consistent string regardless of action_type.
+        attrs = row.get("attributes", {})
+        for key in ("settings", "tracking_options", "send_options", "badge_options", "render_options"):
+            val = attrs.get(key)
+            if isinstance(val, (dict, list)):
+                attrs[key] = json.dumps(val)
+        return row
+
+
+class FlowMessagesStream(KlaviyoStream):
+    """Klaviyo flow-messages stream. Child of FlowActionsStream — for each
+    SEND_EMAIL / SEND_SMS / etc. action, fetches the message templates it sends.
+
+    Klaviyo API: GET /api/flow-actions/{flow_action_id}/flow-messages
+    Docs: https://developers.klaviyo.com/en/reference/get_flow_action_messages
+
+    Flow-messages have short-form IDs (not the long ULIDs of campaigns) and are
+    referenced in event_properties via `$message` for flow-triggered events.
+    Without this stream, flow-attributed events have no resolvable name.
+    """
+
+    name = "flow_messages"
+    path = "/flow-actions/{flow_action_id}/flow-messages"
+    primary_keys = ["id"]
+    replication_key = "updated"
+    parent_stream_type = FlowActionsStream
+    is_sorted = True
+
+    @override
+    def post_process(
+        self,
+        row: Record,
+        context: Context | None = None,
+    ) -> Record | None:
+        row["updated"] = row["attributes"]["updated"]
+        if context:
+            row["flow_id"] = context.get("flow_id")
+            row["flow_action_id"] = context.get("flow_action_id")
+        else:
+            row["flow_id"] = None
+            row["flow_action_id"] = None
+
+        # `content` shape varies by channel (Email has subject/from_email/...,
+        # SMS has body/media_url, push has yet another shape). Stringify so
+        # BigQuery sees a consistent string regardless of channel.
+        attrs = row.get("attributes", {})
+        content = attrs.get("content")
+        if isinstance(content, (dict, list)):
+            attrs["content"] = json.dumps(content)
         return row
 
 

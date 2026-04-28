@@ -1,0 +1,58 @@
+{
+    "properties": {
+        "id": {
+            "type": ["string"]
+        },
+        "type": {
+            "type": ["string"]
+        },
+        "flow_id": {
+            "description": "Parent flow ID (stamped via post_process from context)",
+            "type": ["string", "null"]
+        },
+        "flow_action_id": {
+            "description": "Parent flow-action ID (stamped via post_process from context)",
+            "type": ["string", "null"]
+        },
+        "updated": {
+            "description": "Date and time when the flow message was last updated, in ISO 8601 format",
+            "format": "date-time",
+            "type": ["string", "null"]
+        },
+        "relationships": {
+            "description": "",
+            "type": ["null", "object"]
+        },
+        "links": {
+            "description": "",
+            "type": ["object"]
+        },
+        "attributes": {
+            "properties": {
+                "name": {
+                    "description": "The flow message name",
+                    "type": ["string", "null"]
+                },
+                "channel": {
+                    "description": "Channel of the flow message as returned by Klaviyo (e.g. Email, SMS, MobilePush). Preserved as-is; downstream models normalize casing.",
+                    "type": ["string", "null"]
+                },
+                "created": {
+                    "format": "date-time",
+                    "type": ["string", "null"]
+                },
+                "updated": {
+                    "format": "date-time",
+                    "type": ["string", "null"]
+                },
+                "content": {
+                    "description": "Message content. Shape varies by channel — JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                }
+            },
+            "type": ["object", "null"]
+        }
+    },
+    "type": "object",
+    "required": ["id", "type", "attributes"]
+}

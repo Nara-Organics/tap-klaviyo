@@ -1,0 +1,69 @@
+{
+    "properties": {
+        "id": {
+            "type": ["string"]
+        },
+        "type": {
+            "type": ["string"]
+        },
+        "flow_id": {
+            "description": "Parent flow ID (stamped via post_process from context)",
+            "type": ["string", "null"]
+        },
+        "updated": {
+            "description": "Date and time when the flow action was last updated, in ISO 8601 format",
+            "format": "date-time",
+            "type": ["string", "null"]
+        },
+        "relationships": {
+            "description": "",
+            "type": ["null", "object"]
+        },
+        "links": {
+            "description": "",
+            "type": ["object"]
+        },
+        "attributes": {
+            "properties": {
+                "action_type": {
+                    "description": "Action type, e.g. SEND_EMAIL, SEND_SMS, TIME_DELAY, BOOLEAN_BRANCH",
+                    "type": ["string", "null"]
+                },
+                "status": {
+                    "type": ["string", "null"]
+                },
+                "created": {
+                    "format": "date-time",
+                    "type": ["string", "null"]
+                },
+                "updated": {
+                    "format": "date-time",
+                    "type": ["string", "null"]
+                },
+                "settings": {
+                    "description": "Action settings. Shape varies by action_type — JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                },
+                "tracking_options": {
+                    "description": "Tracking options (UTM params, open/click tracking). JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                },
+                "send_options": {
+                    "description": "Sending configuration. JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                },
+                "badge_options": {
+                    "description": "Push notification badge options. JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                },
+                "render_options": {
+                    "description": "Render options. JSON-stringified in post_process.",
+                    "type": ["string", "null"]
+                }
+            },
+            "type": ["object", "null"]
+        }
+    },
+    "type": "object",
+    "required": ["id", "type", "attributes"]
+}
