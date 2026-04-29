@@ -55,7 +55,13 @@ class EventsStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return True
+        # is_sorted=False suppresses Singer SDK's record-order validation.
+        # Required because lookback_window_hours intentionally re-fetches recent
+        # records (some with replication keys earlier than the previous max),
+        # which would otherwise raise InvalidStreamSortException.
+        # The data IS sorted as Klaviyo returns it; we just need to tolerate
+        # the deliberate re-fetching from the lookback feature.
+        return False
 
 
 class CampaignsStream(KlaviyoStream):
@@ -113,7 +119,13 @@ class CampaignsStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return True
+        # is_sorted=False suppresses Singer SDK's record-order validation.
+        # Required because lookback_window_hours intentionally re-fetches recent
+        # records (some with replication keys earlier than the previous max),
+        # which would otherwise raise InvalidStreamSortException.
+        # The data IS sorted as Klaviyo returns it; we just need to tolerate
+        # the deliberate re-fetching from the lookback feature.
+        return False
 
 
 class ProfilesStream(KlaviyoStream):
@@ -220,7 +232,13 @@ class ProfilesStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return True
+        # is_sorted=False suppresses Singer SDK's record-order validation.
+        # Required because lookback_window_hours intentionally re-fetches recent
+        # records (some with replication keys earlier than the previous max),
+        # which would otherwise raise InvalidStreamSortException.
+        # The data IS sorted as Klaviyo returns it; we just need to tolerate
+        # the deliberate re-fetching from the lookback feature.
+        return False
 
 
 class MetricsStream(KlaviyoStream):
@@ -300,7 +318,13 @@ class FlowsStream(KlaviyoStream):
     path = "/flows"
     primary_keys = ["id"]
     replication_key = "updated"
-    is_sorted = True
+    # is_sorted=False suppresses Singer SDK's record-order validation.
+    # Required because lookback_window_hours intentionally re-fetches recent
+    # records (some with replication keys earlier than the previous max),
+    # which would otherwise raise InvalidStreamSortException.
+    # The data IS sorted as Klaviyo returns it; we just need to tolerate
+    # the deliberate re-fetching from the lookback feature.
+    is_sorted = False
 
     @override
     def get_child_context(self, record: Record, context: Context | None) -> Context | None:
@@ -332,7 +356,13 @@ class FlowActionsStream(KlaviyoStream):
     primary_keys = ["id"]
     replication_key = "updated"
     parent_stream_type = FlowsStream
-    is_sorted = True
+    # is_sorted=False suppresses Singer SDK's record-order validation.
+    # Required because lookback_window_hours intentionally re-fetches recent
+    # records (some with replication keys earlier than the previous max),
+    # which would otherwise raise InvalidStreamSortException.
+    # The data IS sorted as Klaviyo returns it; we just need to tolerate
+    # the deliberate re-fetching from the lookback feature.
+    is_sorted = False
 
     @override
     def get_child_context(self, record: Record, context: Context | None) -> Context | None:
@@ -377,7 +407,13 @@ class FlowMessagesStream(KlaviyoStream):
     primary_keys = ["id"]
     replication_key = "updated"
     parent_stream_type = FlowActionsStream
-    is_sorted = True
+    # is_sorted=False suppresses Singer SDK's record-order validation.
+    # Required because lookback_window_hours intentionally re-fetches recent
+    # records (some with replication keys earlier than the previous max),
+    # which would otherwise raise InvalidStreamSortException.
+    # The data IS sorted as Klaviyo returns it; we just need to tolerate
+    # the deliberate re-fetching from the lookback feature.
+    is_sorted = False
 
     @override
     def post_process(
@@ -422,4 +458,10 @@ class TemplatesStream(KlaviyoStream):
 
     @property
     def is_sorted(self) -> bool:
-        return True
+        # is_sorted=False suppresses Singer SDK's record-order validation.
+        # Required because lookback_window_hours intentionally re-fetches recent
+        # records (some with replication keys earlier than the previous max),
+        # which would otherwise raise InvalidStreamSortException.
+        # The data IS sorted as Klaviyo returns it; we just need to tolerate
+        # the deliberate re-fetching from the lookback feature.
+        return False

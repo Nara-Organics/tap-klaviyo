@@ -125,8 +125,9 @@ class KlaviyoStream(RESTStream):
             else:
                 filter_timestamp = DEFAULT_START_DATE
 
-            if self.is_sorted:
-                params["sort"] = self.replication_key
+            # Klaviyo API requires sort whenever filter is sent (returns 400 otherwise).
+            # is_sorted controls SDK-side ordering validation, NOT this API param.
+            params["sort"] = self.replication_key
 
             filter_expr = f"greater-than({self.replication_key},{filter_timestamp})"
             if self.apply_end_date_filter and (end_date := self.config.get("end_date")):
