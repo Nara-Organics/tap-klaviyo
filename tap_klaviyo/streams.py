@@ -55,7 +55,7 @@ class EventsStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return False
+        return True
 
 
 class CampaignsStream(KlaviyoStream):
@@ -113,7 +113,7 @@ class CampaignsStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return False
+        return True
 
 
 class ProfilesStream(KlaviyoStream):
@@ -220,7 +220,7 @@ class ProfilesStream(KlaviyoStream):
     @override
     @property
     def is_sorted(self) -> bool:
-        return False
+        return True
 
 
 class MetricsStream(KlaviyoStream):
@@ -300,7 +300,7 @@ class FlowsStream(KlaviyoStream):
     path = "/flows"
     primary_keys = ["id"]
     replication_key = "updated"
-    is_sorted = False
+    is_sorted = True
 
     @override
     def get_child_context(self, record: Record, context: Context | None) -> Context | None:
@@ -332,7 +332,7 @@ class FlowActionsStream(KlaviyoStream):
     primary_keys = ["id"]
     replication_key = "updated"
     parent_stream_type = FlowsStream
-    is_sorted = False
+    is_sorted = True
 
     @override
     def get_child_context(self, record: Record, context: Context | None) -> Context | None:
@@ -377,7 +377,7 @@ class FlowMessagesStream(KlaviyoStream):
     primary_keys = ["id"]
     replication_key = "updated"
     parent_stream_type = FlowActionsStream
-    is_sorted = False
+    is_sorted = True
 
     @override
     def post_process(
@@ -422,4 +422,4 @@ class TemplatesStream(KlaviyoStream):
 
     @property
     def is_sorted(self) -> bool:
-        return False
+        return True
