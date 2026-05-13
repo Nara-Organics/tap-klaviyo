@@ -26,6 +26,8 @@ class EventsStream(KlaviyoStream):
     path = "/events"
     primary_keys = ["id"]
     replication_key = "datetime"
+    max_page_size = 200
+    backoff_max_tries = 10
 
     @property
     def _excluded_metric_ids(self) -> frozenset[str]:
