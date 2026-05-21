@@ -423,12 +423,13 @@ class FlowMessagesStream(KlaviyoStream):
         context: Context | None,
         next_page_token: ParseResult | None,
     ) -> dict[str, Any]:
-        # Klaviyo's JSON:API uses sparse fieldsets — attributes not explicitly
-        # requested come back empty. Without this, name/content are NULL for
-        # every flow message, leaving flow-triggered sends unidentifiable
-        # downstream (fct_klaviyo_sends.campaign_name).
+        # Klaviyo revision 2026-01-15 folded the per-channel message body into a
+        # single nested `definition` struct on flow-message. Older fields `name`
+        # and `content` are rejected with 400 by this revision. Request only the
+        # valid fields here; post_process backfills attributes.name and
+        # attributes.content for downstream schema compatibility.
         params = super().get_url_params(context, next_page_token)
-        params["fields[flow-message]"] = "name,channel,content,created,updated"
+        params["fields[flow-message]"] = "channel,created,definition,updated"
         return params
 
     @override
@@ -445,13 +446,18 @@ class FlowMessagesStream(KlaviyoStream):
             row["flow_id"] = None
             row["flow_action_id"] = None
 
-        # `content` shape varies by channel (Email has subject/from_email/...,
-        # SMS has body/media_url, push has yet another shape). Stringify so
-        # BigQuery sees a consistent string regardless of channel.
+        # Backfill attributes.name and attributes.content from `definition`
+        # so the schema (and downstream dbt models) keep the same shape they
+        # had on the older Klaviyo API revision. `content` keeps its existing
+        # contract: a JSON string whose shape varies by channel.
         attrs = row.get("attributes", {})
-        content = attrs.get("content")
-        if isinstance(content, (dict, list)):
-            attrs["content"] = json.dumps(content)
+        definition = attrs.get("definition")
+        if isinstance(definition, dict):
+            attrs["name"] = definition.get("name")
+            attrs["content"] = json.dumps(definition)
+        else:
+            attrs["name"] = None
+            attrs["content"] = None
         return row
 
 
