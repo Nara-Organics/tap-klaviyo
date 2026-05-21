@@ -418,6 +418,20 @@ class FlowMessagesStream(KlaviyoStream):
     is_sorted = False
 
     @override
+    def get_url_params(
+        self,
+        context: Context | None,
+        next_page_token: ParseResult | None,
+    ) -> dict[str, Any]:
+        # Klaviyo's JSON:API uses sparse fieldsets — attributes not explicitly
+        # requested come back empty. Without this, name/content are NULL for
+        # every flow message, leaving flow-triggered sends unidentifiable
+        # downstream (fct_klaviyo_sends.campaign_name).
+        params = super().get_url_params(context, next_page_token)
+        params["fields[flow-message]"] = "name,channel,content,created,updated"
+        return params
+
+    @override
     def post_process(
         self,
         row: Record,
